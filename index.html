@@ -129,7 +129,7 @@ async function fetchLive(){
 }
 
 // ---------- BNR: fișierul oficial nbrfxrates.xml ----------
-const BNR = 'https://www.bnr.ro/nbrfxrates.xml';
+const BNR = 'https://curs.bnr.ro/nbrfxrates.xml'; // adresa nouă din aug. 2026
 const BNR_ROUTES = [
   u => u,
   u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
