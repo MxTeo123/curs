@@ -73,8 +73,8 @@
   <div class="l">
     <input id="amt" type="number" inputmode="decimal" value="1" min="0" step="any">
     <select id="cur">
-      <option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option>
       <option value="XAU">g aur</option><option value="XAG">g argint</option>
+      <option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option>
     </select>
   </div>
   <div id="res" class="res">–</div>
@@ -87,11 +87,11 @@ Doar informativ. Băncile și casele de schimb au cursuri proprii.</footer>
 <script>
 const OZ = 31.1034768; // grame într-o uncie troy
 const ITEMS = [
+  {k:'XAU', name:'1 gram de aur', sub:'AU', ic:'Au', cls:'g'},
+  {k:'XAG', name:'1 gram de argint', sub:'AG', ic:'Ag', cls:'s'},
   {k:'EUR', name:'1 Euro', sub:'EUR', ic:'€'},
   {k:'USD', name:'1 Dolar american', sub:'USD', ic:'$'},
   {k:'GBP', name:'1 Liră sterlină', sub:'GBP', ic:'£'},
-  {k:'XAU', name:'1 gram de aur', sub:'XAU', ic:'Au', cls:'g'},
-  {k:'XAG', name:'1 gram de argint', sub:'XAG', ic:'Ag', cls:'s'},
 ];
 const store = {
   get(k){ try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} },
@@ -117,7 +117,7 @@ function goldPrice(j){ // prețul aurului în moneda cerută
   return Number(j?.xau?.price ?? j?.price);
 }
 async function fetchLive(){
-  const base = 'https://xaus.com/api/v1/spot?unit=gram&currency=';
+  const base = 'https://xaus.com/api/v1/spot?unit=gram&_=' + Math.floor(Date.now()/60000) + '&currency=';
   const [ron, eur, gbp] = await Promise.all([getJSON(base+'RON'), getJSON(base+'EUR'), getJSON(base+'GBP')]);
   const gRON = goldPrice(ron), gEUR = goldPrice(eur), gGBP = goldPrice(gbp);
   const usdOz = Number(ron.spot_usd_oz ?? ron?.xau?.spot_usd_oz);
