@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Curs">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Curs BNR</title>
+<style>
+  :root{--bg:#0b0b0c;--card:#16171a;--line:#24262b;--txt:#f2f2f2;--mut:#8b8f98;--gold:#e7c25a;--silver:#c9ced6;--up:#3ecf6e;--down:#ff5d5d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  h1 span{color:var(--gold)}
+  #refresh{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;width:44px;height:44px;font-size:20px;cursor:pointer}
+  #refresh.spin{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+  .tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:15px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
+  .tabs button.on{background:#25272c;color:var(--txt)}
+  .row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+  .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#202227;flex:none}
+  .ic.g{background:linear-gradient(135deg,#f6dc8a,#b8892a);color:#2a1d00;font-weight:800;font-size:14px}
+  .ic.s{background:linear-gradient(135deg,#f1f3f6,#8d949e);color:#222;font-weight:800;font-size:14px}
+  .nm{flex:1;min-width:0}
+  .nm b{display:block;font-size:17px}
+  .nm small{color:var(--mut);font-size:13px}
+  .val{text-align:right}
+  .val b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .val small{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .val small.up{color:var(--up)} .val small.down{color:var(--down)}
+  .flash{animation:fl .9s}
+  @keyframes fl{0%{color:var(--gold)}100%{color:var(--txt)}}
+  .info{color:var(--mut);font-size:13px;line-height:1.5;margin:6px 4px 14px}
+  .info b{color:var(--txt);font-weight:600}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:1px;animation:pl 2s infinite}
+  .dot.off{background:var(--down);animation:none}
+  @keyframes pl{50%{opacity:.3}}
+  .err{background:#2a1517;border:1px solid #5a2a2e;color:#ffb3b3;border-radius:12px;padding:12px;font-size:13px;margin-bottom:12px;display:none}
+  .conv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
+  .conv h2{font-size:15px;color:var(--mut);font-weight:600;margin-bottom:10px}
+  .conv .l{display:flex;gap:8px}
+  .conv input,.conv select{background:#0f1012;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font-size:17px;width:100%}
+  .conv select{width:auto}
+  .conv .res{font-size:24px;font-weight:700;margin-top:12px;font-variant-numeric:tabular-nums}
+  footer{color:#5d616a;font-size:11px;text-align:center;margin-top:18px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>Curs <span>BNR</span></h1>
+  <button id="refresh" aria-label="Actualizează">↻</button>
+</header>
+
+<div class="tabs">
+  <button id="tLive" class="on">Live (piață)</button>
+  <button id="tBnr">Oficial BNR</button>
+</div>
+
+<div id="err" class="err"></div>
+<div id="list"></div>
+<p id="info" class="info"></p>
+
+<div class="conv">
+  <h2>Convertor în lei</h2>
+  <div class="l">
+    <input id="amt" type="number" inputmode="decimal" value="1" min="0" step="any">
+    <select id="cur">
+      <option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option>
+      <option value="XAU">g aur</option><option value="XAG">g argint</option>
+    </select>
+  </div>
+  <div id="res" class="res">–</div>
+</div>
+
+<footer>Cursul oficial BNR se publică o dată pe zi lucrătoare, în jurul orei 13:00.<br>
+Prețurile „Live” vin de la piața internațională și se actualizează la fiecare minut.<br>
+Doar informativ. Băncile și casele de schimb au cursuri proprii.</footer>
+
+<script>
+const OZ = 31.1034768; // grame într-o uncie troy
+const ITEMS = [
+  {k:'EUR', name:'1 Euro', sub:'EUR', ic:'€'},
+  {k:'USD', name:'1 Dolar american', sub:'USD', ic:'$'},
+  {k:'GBP', name:'1 Liră sterlină', sub:'GBP', ic:'£'},
+  {k:'XAU', name:'1 gram de aur', sub:'XAU', ic:'Au', cls:'g'},
+  {k:'XAG', name:'1 gram de argint', sub:'XAG', ic:'Ag', cls:'s'},
+];
+const store = {
+  get(k){ try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} },
+  set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} }
+};
+let tab = store.get('tab') || 'live';
+let live = store.get('live');   // {t, r:{EUR,USD,GBP,XAU,XAG}}
+let bnr  = store.get('bnr');    // {date, r:{EUR,USD,GBP,XAU}, prev:{...}}
+let prevLive = null;
+let liveOk = true;
+
+const $ = id => document.getElementById(id);
+const fmt = (v, d) => v==null||isNaN(v) ? '–' : v.toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dec = k => (k==='XAU') ? 2 : 4;
+
+// ---------- LIVE: piața internațională (xaus.com, fără cheie, CORS deschis) ----------
+async function getJSON(url){
+  const r = await fetch(url, {cache:'no-store'});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function goldPrice(j){ // prețul aurului în moneda cerută
+  return Number(j?.xau?.price ?? j?.price);
+}
+async function fetchLive(){
+  const base = 'https://xaus.com/api/v1/spot?unit=gram&currency=';
+  const [ron, eur, gbp] = await Promise.all([getJSON(base+'RON'), getJSON(base+'EUR'), getJSON(base+'GBP')]);
+  const gRON = goldPrice(ron), gEUR = goldPrice(eur), gGBP = goldPrice(gbp);
+  const usdOz = Number(ron.spot_usd_oz ?? ron?.xau?.spot_usd_oz);
+  const agOz  = Number(ron.silver_usd_oz ?? ron?.xag?.price);
+  if(!(gRON>0 && gEUR>0 && gGBP>0 && usdOz>0)) throw new Error('date incomplete');
+  const USD = gRON / (usdOz / OZ);
+  const r = { EUR: gRON/gEUR, USD, GBP: gRON/gGBP, XAU: gRON, XAG: agOz>0 ? agOz/OZ*USD : null };
+  return { t: Date.now(), r };
+}
+
+// ---------- BNR: fișierul oficial nbrfxrates.xml ----------
+const BNR = 'https://www.bnr.ro/nbrfxrates.xml';
+const BNR_ROUTES = [
+  u => u,
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u),
+];
+function parseBnr(txt){
+  const doc = new DOMParser().parseFromString(txt, 'application/xml');
+  const cube = doc.getElementsByTagName('Cube')[0];
+  if(!cube) throw new Error('xml');
+  const r = {};
+  for(const el of cube.getElementsByTagName('Rate')){
+    const mult = Number(el.getAttribute('multiplier') || 1);
+    r[el.getAttribute('currency')] = Number(el.textContent) / mult;
+  }
+  if(!r.EUR) throw new Error('xml');
+  return { date: cube.getAttribute('date'), r };
+}
+async function fetchBnr(){
+  for(const route of BNR_ROUTES){
+    try{
+      const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 8000);
+      const res = await fetch(route(BNR + '?_=' + Math.floor(Date.now()/600000)), {signal:ctl.signal, cache:'no-store'});
+      clearTimeout(to);
+      if(!res.ok) continue;
+      return parseBnr(await res.text());
+    }catch(e){ /* încearcă următoarea rută */ }
+  }
+  throw new Error('BNR indisponibil');
+}
+
+// ---------- afișare ----------
+function render(){
+  $('tLive').classList.toggle('on', tab==='live');
+  $('tBnr').classList.toggle('on', tab==='bnr');
+  const src = tab==='live' ? live : bnr;
+  const r = src?.r || {};
+  const prev = tab==='live' ? null : bnr?.prev;
+  let html = '';
+  for(const it of ITEMS){
+    if(tab==='bnr' && it.k==='XAG') continue; // BNR nu publică argint
+    const v = r[it.k];
+    let ch = '';
+    if(tab==='live' && prevLive && prevLive[it.k] && v){
+      const d = v - prevLive[it.k];
+      if(Math.abs(d) > 1e-9) ch = `<small class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),dec(it.k))}</small>`;
+    } else if(prev && prev[it.k] && v){
+      const d = v - prev[it.k];
+      ch = `<small class="${d>0?'up':d<0?'down':''}">${d>0?'▲':d<0?'▼':'='} ${fmt(Math.abs(d),dec(it.k))} față de ieri</small>`;
+    }
+    if(!ch) ch = `<small>lei</small>`;
+    html += `<div class="row"><div class="ic ${it.cls||''}">${it.ic}</div>
+      <div class="nm"><b>${it.name}</b><small>${it.sub}</small></div>
+      <div class="val"><b data-k="${it.k}">${fmt(v,dec(it.k))}</b>${ch}</div></div>`;
+  }
+  $('list').innerHTML = html;
+  if(tab==='live'){
+    $('info').innerHTML = live
+      ? `<span class="dot ${liveOk?'':'off'}"></span><b>Preț de piață</b>, actualizat ${ago(live.t)}. Se reîmprospătează singur la fiecare minut.`
+      : 'Se încarcă…';
+  } else {
+    $('info').innerHTML = bnr
+      ? `<b>Curs oficial BNR</b> din ${fmtDate(bnr.date)}. BNR nu publică prețul argintului.`
+      : 'Se încarcă cursul BNR…';
+  }
+  convert();
+}
+function ago(t){
+  const s = Math.round((Date.now()-t)/1000);
+  if(s < 10) return 'chiar acum';
+  if(s < 60) return `acum ${s} secunde`;
+  const m = Math.round(s/60);
+  if(m < 60) return m===1 ? 'acum un minut' : `acum ${m} minute`;
+  return new Date(t).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function fmtDate(d){
+  if(!d) return '';
+  const [y,m,dd] = d.split('-').map(Number);
+  return new Date(y,m-1,dd).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function convert(){
+  const k = $('cur').value, a = parseFloat(String($('amt').value).replace(',','.'));
+  const src = tab==='live' ? live : bnr;
+  const v = src?.r?.[k];
+  $('res').textContent = (v && !isNaN(a)) ? fmt(a*v, 2) + ' lei' : (k==='XAG' && tab==='bnr' ? 'BNR nu are argint' : '–');
+}
+function showErr(msg){ const e=$('err'); e.textContent=msg; e.style.display = msg?'block':'none'; }
+
+// ---------- actualizare ----------
+let busy = false;
+async function refreshLive(){
+  try{
+    const n = await fetchLive();
+    prevLive = live?.r || null;
+    live = n; liveOk = true; store.set('live', live);
+  }catch(e){ liveOk = false; }
+}
+async function refreshBnr(){
+  try{
+    const n = await fetchBnr();
+    if(bnr && bnr.date !== n.date) n.prev = bnr.r; else n.prev = bnr?.prev || null;
+    bnr = n; store.set('bnr', bnr);
+    return true;
+  }catch(e){ return false; }
+}
+async function refreshAll(){
+  if(busy) return; busy = true; $('refresh').classList.add('spin');
+  const [, bOk] = await Promise.all([refreshLive(), refreshBnr()]);
+  const errs = [];
+  if(!liveOk) errs.push(live ? 'Prețurile live nu s-au putut actualiza acum (afișez ultimele valori).' : 'Nu pot încărca prețurile live. Verifică internetul.');
+  if(!bOk && tab==='bnr') errs.push(bnr ? 'Cursul BNR nu s-a putut actualiza acum (afișez ultimul curs salvat).' : 'Nu pot încărca cursul BNR acum. Încearcă din nou peste puțin timp.');
+  showErr(errs.join(' '));
+  render();
+  busy = false; $('refresh').classList.remove('spin');
+}
+
+$('refresh').onclick = refreshAll;
+$('tLive').onclick = () => { tab='live'; store.set('tab',tab); showErr(''); render(); };
+$('tBnr').onclick  = () => { tab='bnr';  store.set('tab',tab); showErr(''); render(); if(!bnr) refreshAll(); };
+$('amt').oninput = convert; $('cur').onchange = convert;
+
+render();
+refreshAll();
+setInterval(() => { if(!document.hidden) refreshLive().then(render); }, 60000);    // live: la fiecare minut
+setInterval(() => { if(!document.hidden) refreshBnr().then(render); }, 30*60000);  // BNR: la 30 de minute
+setInterval(() => { if(!document.hidden) render(); }, 15000);                      // „actualizat acum…”
+document.addEventListener('visibilitychange', () => { if(!document.hidden) refreshAll(); });
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
